@@ -40,6 +40,8 @@ pub enum Action {
     ToggleHunkReviewed,
     AddLineComment,
     AddFileComment,
+    /// Check out the open PR/MR head branch in the local clone.
+    CheckoutPullRequest,
     EditComment,
     /// Edit the comment at cursor with the text cursor at end (vim `A`).
     EditCommentAtEnd,
@@ -280,6 +282,7 @@ fn map_normal_mode_with_q_quits(key: KeyEvent, leader_key: char, q_quits: bool) 
         (KeyCode::Char('R'), _) => Action::ToggleHunkReviewed,
         (KeyCode::Char('c'), KeyModifiers::NONE) => Action::AddLineComment,
         (KeyCode::Char('C'), _) => Action::AddFileComment,
+        (KeyCode::Char('B'), _) => Action::CheckoutPullRequest,
         (KeyCode::Char('i'), KeyModifiers::NONE) => Action::EditComment,
         (KeyCode::Char('A'), _) => Action::EditCommentAtEnd,
         (KeyCode::Char('d'), KeyModifiers::NONE) => Action::PendingDCommand,

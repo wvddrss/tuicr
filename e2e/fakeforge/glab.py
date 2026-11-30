@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import urllib.parse
 
 from .core import Fake
@@ -40,6 +41,13 @@ def handle(f: Fake) -> None:
     argv = f.argv
     f.start(read_stdin="--input" in argv)
     if argv[:2] == ["config", "get"]:  # no configured host / subfolder
+        f.out("")
+    if argv[:2] == ["mr", "checkout"]:  # MR !1 of octo/demo: create/switch to its source branch in the cwd
+        iid = f.positional(argv[2:], ("-R", "--repo", "-b", "--branch", "-u", "--set-upstream-to"))
+        if iid != ["1"]:
+            f.unexpected("mr checkout " + " ".join(argv[2:]))
+        branch = json.loads(f.load("mr.json"))["source_branch"]
+        subprocess.run(["git", "checkout", "-q", "-B", branch], check=True)
         f.out("")
     if argv[:1] != ["api"]:
         f.unexpected("cmd " + " ".join(argv))

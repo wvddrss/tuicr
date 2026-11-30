@@ -310,6 +310,7 @@ fn review_pane() -> Vec<Row> {
         bind([ch('R')], A::ToggleHunkReviewed),
         bind([ch('c')], A::AddLineComment),
         bind([ch('C')], A::AddFileComment),
+        bind([ch('B')], A::CheckoutPullRequest),
         bind([ch('i')], A::EditComment),
         bind([ch('A')], A::EditCommentAtEnd),
         bind([ch('e')], A::EditFile),

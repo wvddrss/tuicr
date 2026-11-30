@@ -118,6 +118,14 @@ the default host's `ssh_host` in `glab`. tuicr maps a remote on that host back
 to the default host (for example `gitlabssh.example.org` to
 `gitlab.example.org`), provided the SSH hostname contains `gitlab`.
 
+## Checking out the MR branch
+
+While an MR is open, `B` (or `:checkout`) runs `glab mr checkout <iid>` in the
+local clone, so you can build or edit the branch you are reviewing. It needs
+tuicr to have been started inside a clone of the MR's repository, and it
+refuses while tracked files have uncommitted changes (untracked files are
+fine). Other forges do not support it yet.
+
 ## Limitations and troubleshooting
 
 - Merge requests with more than 10,000 commits fail to open with an explicit error rather than showing a partial commit list.

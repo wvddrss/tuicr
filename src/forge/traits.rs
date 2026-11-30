@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::error::{Result, TuicrError};
 use crate::forge::remote_comments::RemoteReviewThread;
@@ -832,6 +832,22 @@ pub trait ForgeBackend {
     /// this path as the source of truth for PR contents.
     fn local_checkout_path(&self) -> Option<PathBuf> {
         None
+    }
+
+    /// Check out the PR's head branch in the local clone at `checkout`, the
+    /// way the forge's own CLI does (so forks and remotes are handled by the
+    /// tool that knows the forge). The caller has already verified that
+    /// `checkout` is a clone of `repository` and that its tracked files are
+    /// clean.
+    fn checkout_pull_request(
+        &self,
+        _repository: &ForgeRepository,
+        _number: u64,
+        _checkout: &Path,
+    ) -> Result<()> {
+        Err(TuicrError::UnsupportedOperation(
+            "checking out a PR branch is only supported for GitLab".to_string(),
+        ))
     }
 
     /// Create a review on the PR. The payload-building details (event field

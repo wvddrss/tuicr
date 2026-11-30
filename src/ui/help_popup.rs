@@ -655,6 +655,13 @@ pub fn render_help(frame: &mut Frame, app: &mut App) {
         ]),
         Line::from(vec![
             Span::styled(
+                "  B         ",
+                Style::default().add_modifier(Modifier::BOLD),
+            ),
+            Span::raw("Check out the PR/MR branch (PR mode, GitLab)"),
+        ]),
+        Line::from(vec![
+            Span::styled(
                 format!("  {leader}c        "),
                 Style::default().add_modifier(Modifier::BOLD),
             ),
@@ -867,6 +874,13 @@ pub fn render_help(frame: &mut Frame, app: &mut App) {
                 Style::default().add_modifier(Modifier::BOLD),
             ),
             Span::raw("Copy the open PR URL to clipboard (PR mode)"),
+        ]),
+        Line::from(vec![
+            Span::styled(
+                "  :checkout ",
+                Style::default().add_modifier(Modifier::BOLD),
+            ),
+            Span::raw("Check out the PR/MR branch (PR mode, GitLab)"),
         ]),
         Line::from(vec![
             Span::styled(

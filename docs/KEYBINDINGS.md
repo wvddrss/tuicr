@@ -183,6 +183,7 @@ The title shows the selected comment's position and the total (`Comments · 17/3
 | `Space` | Expand / collapse the file under the cursor, independent of reviewed/generated status (diff panel; no effect in single-file view) |
 | `c` | Add line comment (or file comment if not on a diff line) |
 | `C` | Add file comment |
+| `B` | Check out the open MR's branch in the local clone (PR mode, GitLab only; see `:checkout`) |
 | `<leader>c` | Add review comment |
 | `v` / `V` | Enter visual mode for range comments |
 | `dd` | Delete comment at cursor; on your own Gerrit draft, asks to confirm and deletes it from Gerrit |
@@ -293,6 +294,7 @@ In command mode,
 | `:clipq` | Copy review to clipboard and quit without saving, like `:q!` (stays open when nothing was copied) |
 | `:file <path>` | Write the same review to `<path>`, replacing any file there (`~/` means home) |
 | `:copy-url` | Copy the open PR URL to clipboard (PR mode) |
+| `:checkout` | Check out the open MR's branch in the local clone with `glab mr checkout` (PR mode, GitLab only). Same as `B`. Refuses when tuicr was not started inside a clone of the MR's repository, or when tracked files have uncommitted changes |
 | `:summary` | Show all pending local-draft comments; `j`/`k` select, `dd` deletes, and `Enter` jumps |
 | `:diff` | Toggle diff view (unified / side-by-side) |
 | `:theme` | Open the runtime theme picker (live preview; `/` filters, `Enter` keeps it for the session, `Esc` reverts) |

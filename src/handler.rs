@@ -42,6 +42,7 @@ const COMMAND_SPECS: &[CommandSpec] = &[
     CommandSpec::new(&["clip", "export"], CommandKind::Export),
     CommandSpec::new(&["clipq"], CommandKind::ExportForceQuit),
     CommandSpec::new(&["copy-url"], CommandKind::CopyUrl),
+    CommandSpec::new(&["checkout"], CommandKind::Checkout),
     CommandSpec::new(
         &["clear"],
         CommandKind::Clear(ClearScope::CommentsAndReviewed),
@@ -163,6 +164,7 @@ enum CommandKind {
     Export,
     ExportForceQuit,
     CopyUrl,
+    Checkout,
     Clear(ClearScope),
     Help,
     MessageDetails,
@@ -1506,6 +1508,10 @@ fn dispatch_command(app: &mut App, kind: CommandKind) -> CommandAfterDispatch {
             handle_copy_pr_url(app);
             CommandAfterDispatch::ExitCommandMode
         }
+        CommandKind::Checkout => {
+            app.checkout_pull_request_branch();
+            CommandAfterDispatch::ExitCommandMode
+        }
         CommandKind::Clear(scope) => {
             app.clear_comments(scope);
             CommandAfterDispatch::ExitCommandMode
@@ -2551,6 +2557,7 @@ fn handle_shared_normal_action(app: &mut App, action: Action) {
             }
         }
         Action::AddFileComment => app.enter_comment_mode(true, None),
+        Action::CheckoutPullRequest => app.checkout_pull_request_branch(),
         // `i` edits the comment at cursor. In vim mode the text cursor starts at
         // the beginning; otherwise (and for `A`) it starts at the end.
         Action::EditComment => edit_comment_at_cursor(app, !app.comment_vim_enabled),
@@ -2742,6 +2749,14 @@ mod command_tests {
         assert_eq!(
             command_spec_for("copy-url").map(|spec| spec.kind),
             Some(CommandKind::CopyUrl)
+        );
+    }
+
+    #[test]
+    fn parses_checkout_command() {
+        assert_eq!(
+            command_spec_for("checkout").map(|spec| spec.kind),
+            Some(CommandKind::Checkout)
         );
     }
 

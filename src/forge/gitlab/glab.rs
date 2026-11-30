@@ -1,5 +1,5 @@
 use std::ffi::OsStr;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, Utc};
 use sha1::{Digest, Sha1};
@@ -48,6 +48,12 @@ pub trait GlabCommandRunner {
     fn run_with_stdin(&self, _args: &[String], _stdin: &str) -> GlabCommandResult<String> {
         panic!("run_with_stdin not implemented for this GlabCommandRunner");
     }
+
+    /// Run `glab` with `dir` as its working directory (commands that act on
+    /// the local clone, such as `mr checkout`).
+    fn run_in_dir(&self, _dir: &Path, _args: &[String]) -> GlabCommandResult<String> {
+        panic!("run_in_dir not implemented for this GlabCommandRunner");
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -69,6 +75,15 @@ impl GlabCommandRunner for SystemGlabRunner {
             None,
             args.iter().map(|arg| OsStr::new(arg.as_str())),
             stdin,
+        )
+        .map_err(GlabCommandError::from)
+    }
+
+    fn run_in_dir(&self, dir: &Path, args: &[String]) -> GlabCommandResult<String> {
+        run_command_output(
+            "glab",
+            Some(dir),
+            args.iter().map(|arg| OsStr::new(arg.as_str())),
         )
         .map_err(GlabCommandError::from)
     }
@@ -474,6 +489,25 @@ where
         Err(TuicrError::Forge(
             "GitLab merge request diff exceeded 10000 files".into(),
         ))
+    }
+
+    fn checkout_pull_request(
+        &self,
+        repository: &ForgeRepository,
+        number: u64,
+        checkout: &Path,
+    ) -> Result<()> {
+        let args = vec![
+            "mr".to_string(),
+            "checkout".to_string(),
+            number.to_string(),
+            "--repo".to_string(),
+            Self::repo_arg(repository),
+        ];
+        self.runner
+            .run_in_dir(checkout, &args)
+            .map(|_| ())
+            .map_err(|err| map_glab_error(err, &repository.host, false))
     }
 
     fn local_checkout_path(&self) -> Option<PathBuf> {

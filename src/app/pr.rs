@@ -17,6 +17,56 @@ impl App {
         self.rebuild_annotations();
     }
 
+    /// Check out the open PR's head branch in the local clone (`B`,
+    /// `:checkout`). Refuses without a clone of the PR's repository or while
+    /// tracked files have uncommitted changes, so it never clobbers work.
+    pub fn checkout_pull_request_branch(&mut self) {
+        let DiffSource::PullRequest(pr) = &self.diff_source else {
+            self.set_warning("Checkout only applies in PR mode");
+            return;
+        };
+        let repository = pr.key.repository.clone();
+        let number = pr.key.number;
+        let branch = pr.head_ref_name.clone();
+
+        let Some(checkout) = self.local_checkout_for(&repository) else {
+            self.set_warning(format!(
+                "No local clone of {} to check out into; run tuicr from inside one",
+                repository.display_name()
+            ));
+            return;
+        };
+        match crate::process::run_command_output(
+            "git",
+            Some(&checkout),
+            ["status", "--porcelain", "--untracked-files=no"],
+        ) {
+            Ok(status) if status.trim().is_empty() => {}
+            Ok(_) => {
+                self.set_warning(
+                    "Cannot check out: uncommitted changes in tracked files. Commit or stash them first",
+                );
+                return;
+            }
+            Err(e) => {
+                self.set_error(format!("Cannot check out: git status failed: {}", e.stderr));
+                return;
+            }
+        }
+        let Some(backend) = self.forge_backend.as_deref() else {
+            return;
+        };
+        match backend.checkout_pull_request(&repository, number, &checkout) {
+            Ok(()) => {
+                // The parked local backend still describes the old branch;
+                // `activate_local_vcs` reopens it from `local_repo_root`.
+                self.parked_vcs = None;
+                self.set_message(format!("Checked out {branch}"));
+            }
+            Err(e) => self.set_error(format!("Checkout failed: {e}")),
+        }
+    }
+
     /// Re-enter PR mode after we've already opened a PR via the selector.
     /// Used by the selector → PR open path and by `:reload` in PR mode.
     pub fn enter_pr_diff_mode(
